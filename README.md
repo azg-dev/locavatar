@@ -1,3 +1,11 @@
+> **FORK NOTE (azjhf-dev) — audited pin.** This branch pins upstream `locraftapp/locavatar` at `2516c560d250841df29a311de34c412f16adfbf8` (Dec 10, 2026). Weights: `huggingface.co/locraftapp/vidu-s3-avatar-mini-int4` at revision `44f6740831d594217e1cb8b11d1fc357f2488fe5`.
+>
+> **Static supply-chain audit (Dec 10, 2026), verdict: clean.** No network calls in the C++/CUDA engine (grepped engines/ and platforms/: no socket/connect/getaddrinfo/curl/SSL/hardcoded URLs). No FetchContent/ExternalProject/file(DOWNLOAD) in CMake; third-party deps vendored. No curl|sh anywhere. No bundled binaries, now or in git history. No telemetry/analytics strings. apps/web deps minimal (react/vite/lucide/typescript); all 73 lockfile packages resolve to registry.npmjs.org; no postinstall scripts. HF bundle is safetensors + ONNX only — no pickle, no trust_remote_code. Only egress is the LLM chat endpoint configured in `.env` (default `https://api.deepseek.com/v1`; the LLM client is SSRF-aware and caps responses). ffmpeg/ffprobe are spawned with fixed argument vectors (no shell). MOSS TTS + audio tokenizer ONNX files are byte-identical to OpenMOSS-Team's official repos; silero_vad.onnx is byte-identical to official silero-vad v5.1. Refiner tensor names match GensPI/Vidu-S3's official quantized index 662/662; the backbone contains all 852 upstream tensor names plus 47 extra scale tensors (their own W4A16 requant).
+>
+> **Not verifiable (accepted risk):** the two consolidated diffusion weight files (backbone INT4, refiner INT8) were requantized by the upstream author, so their contents can't be hash-matched against GensPI/Vidu-S3 — structural checks pass, values unverified. SenseVoice int8 ONNX provenance unverified (no official int8 export to compare). locraft.app domain age unconfirmed.
+>
+> **Safe-run notes:** build from this pin only; run as a dedicated OS user with no SSH keys; keep `--host 127.0.0.1` (the web server has no auth — binding 0.0.0.0 exposes an unauthenticated avatar API); firewall egress to just your LLM endpoint, or point `.env` at a fully local LLM (e.g. Basalt/Ollama); `hf download locraftapp/vidu-s3-avatar-mini-int4 --revision 44f67408`. License: Vidu S3 Community Model License (excluded territories EU/UK/US/Korea; royalty-free under US$1M annual revenue).
+
 <div align="center">
 
 # LocAvatar
